@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AMI (Artificial Modular Intelligence) - Asistente virtual modular, inteligente e investigador local con filtrado de veracidad.">
+    <title>AMI - Artificial Modular Intelligence</title>
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome CDN para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Estilos de AMI -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Barra Lateral: Sesiones e Historial -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <i class="fa-solid fa-brain logo-icon"></i>
+                    <span class="logo-text">AMI</span>
+                </div>
+                <button class="new-chat-btn" id="new-chat-btn" title="Nueva conversación">
+                    <i class="fa-solid fa-plus"></i> Nueva Conversación
+                </button>
+            </div>
+
+            <!-- Buscador rápido en barra lateral -->
+            <div class="sidebar-search-container" style="padding: 10px 15px;">
+                <input type="text" id="sidebar-search" placeholder="🔍 Buscar chats..." style="width: 100%; padding: 8px 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; outline: none; font-size: 0.82rem;">
+            </div>
+            
+            <div class="projects-container" style="margin-bottom: 20px;">
+                <span class="section-title" style="display: flex; justify-content: space-between; align-items: center; padding-right: 20px;">
+                    PROYECTOS
+                    <button id="add-project-btn" title="Añadir Proyecto" style="background: rgba(144, 238, 144, 0.1); border: 1px solid rgba(144, 238, 144, 0.3); color: #90ee90; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.75rem; display: flex; align-items: center; gap: 5px;">
+                        <i class="fa-solid fa-folder-plus"></i> NUEVO
+                    </button>
+                </span>
+                <ul class="sessions-list" id="projects-list">
+                    <!-- Se cargará dinámicamente con JS -->
+                </ul>
+            </div>
+            
+            <div class="sessions-container">
+                <span class="section-title">Conversaciones</span>
+                <ul class="sessions-list" id="sessions-list">
+                    <!-- Se cargará dinámicamente con JS -->
+                </ul>
+            </div>
+            
+            <div class="sidebar-footer">
+                <span class="user-badge">
+                    <i class="fa-solid fa-circle-user"></i> Jaime
+                </span>
+                <span class="env-badge" title="Ecosistema OIRS Local">
+                    OIRS LOCAL
+                </span>
+            </div>
+        </aside>
+
+        <!-- Contenido Principal: Chat y Metadatos -->
+        <main class="main-content">
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar-btn" id="toggle-sidebar-btn" title="Toggle Sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 class="session-title-display" id="session-title-display">Nueva Conversación</h1>
+                </div>
+                <div class="header-right" style="display: flex; align-items: center; gap: 12px;">
+                    <span class="project-badge hidden" id="active-project-badge" title="Proyecto Activo" style="font-size: 0.75rem; background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3); color: var(--accent-cyan); padding: 5px 12px; border-radius: 20px; font-weight: 600; display: flex; align-items: center; gap: 6px; box-shadow: 0 0 10px rgba(0, 242, 254, 0.1);">
+                        <i class="fa-solid fa-folder-open"></i> <span id="active-project-name">Ninguno</span>
+                    </span>
+                    <span class="status-indicator online" id="status-indicator">
+                        <span class="status-dot"></span> API ONLINE
+                    </span>
+                </div>
+            </header>
+
+            <!-- Área de mensajes y búsquedas -->
+            <section class="chat-area" id="chat-area">
+                <div class="messages-list" id="messages-list">
+                    <!-- Mensaje de bienvenida inicial -->
+                    <div class="welcome-box" id="welcome-box">
+                        <div class="welcome-icon">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <h2>Bienvenido, Jaime. Soy AMI</h2>
+                        <p>Tu Asistente Virtual Inteligente y Modular.</p>
+                        <p class="welcome-desc">Tengo acceso a la web mediante un **Sistema de Filtrado de Verdad** que elimina fuentes de SPAM (Nivel 3) e inyecta únicamente texto limpio de fuentes confiables.</p>
+                        <div class="quick-queries">
+                            <button class="quick-query-btn" data-query="¿Quién ganó la última Eurocopa de fútbol?">
+                                <i class="fa-solid fa-earth-americas"></i> Consultar noticia reciente
+                            </button>
+                            <button class="quick-query-btn" data-query="Diferencia entre FastAPI y Flask">
+                                <i class="fa-solid fa-code"></i> Comparar tecnologías
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caja de indicador de estado de búsqueda activa -->
+                <div class="search-status-box hidden" id="search-status-box">
+                    <div class="search-pulse">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <span class="search-status-text" id="search-status-text">Buscando en la web...</span>
+                </div>
+            </section>
+
+            <!-- Consola de Terminal Integrada (Terminal Drawer) -->
+            <div class="terminal-drawer collapsed" id="terminal-drawer" style="margin: 0 24px 10px 24px; background: #0b0f19; border: 1px solid rgba(0, 242, 254, 0.3); border-radius: 10px; overflow: hidden; transition: all 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                <div class="terminal-header" id="terminal-header" style="padding: 8px 15px; background: rgba(0, 242, 254, 0.1); border-bottom: 1px solid rgba(0, 242, 254, 0.2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--accent-cyan);">
+                    <span><i class="fa-solid fa-terminal"></i> Consola PowerShell (Host Output)</span>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <button id="clear-terminal-btn" title="Limpiar consola" style="background: none; border: none; color: #888; cursor: pointer; font-size: 0.8rem;"><i class="fa-solid fa-broom"></i></button>
+                        <button id="toggle-terminal-btn" title="Minimizar/Expandir" style="background: none; border: none; color: #888; cursor: pointer; font-size: 0.8rem;"><i class="fa-solid fa-chevron-up" id="terminal-chevron"></i></button>
+                    </div>
+                </div>
+                <div class="terminal-body" id="terminal-body" style="padding: 12px 15px; max-height: 180px; overflow-y: auto; font-family: 'Fira Code', monospace; font-size: 0.82rem; color: #00ffcc; line-height: 1.5; white-space: pre-wrap; display: none;">
+                    <div style="color: #666; font-style: italic;">[AMI Terminal Drawer v2.0 - Esperando ejecuciones de comandos...]</div>
+                </div>
+            </div>
+
+            <!-- Barra de entrada de texto -->
+            <footer class="input-container">
+                <div id="image-preview-container" class="image-preview-container hidden" style="display: flex; gap: 8px; padding: 10px; margin-bottom: 10px; background: rgba(16,20,36,0.6); border: 1px dashed var(--accent-cyan); border-radius: 8px; overflow-x: auto;"></div>
+                <form class="chat-form" id="chat-form" onsubmit="return false;">
+                    <div class="input-wrapper">
+                        <input type="file" id="image-file-input" accept="image/*" multiple style="display: none;">
+                        <button type="button" id="attach-img-btn" class="input-action-btn" title="Adjuntar imagen (AMI Vision)" style="background: none; border: none; color: var(--accent-cyan); cursor: pointer; padding: 0 8px; font-size: 1.1rem; transition: transform 0.2s;">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                        <textarea 
+                            id="chat-input" 
+                            placeholder="Escribe un mensaje aquí... (Ctrl+Enter para enviar)" 
+                            rows="1" 
+                            required
+                        ></textarea>
+                        <button type="button" class="voice-btn" id="voice-btn" title="Modo de Voz">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <button type="submit" class="send-btn" id="send-btn" title="Enviar mensaje">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modal Visor de Diferenciales de Código (Diff Viewer) -->
+    <div class="hitl-overlay hidden" id="diff-modal-overlay">
+        <div class="hitl-modal" style="max-width: 750px; width: 90%;">
+            <div class="hitl-header" style="color: var(--accent-cyan);">
+                <i class="fa-solid fa-code-compare"></i> Visor de Cambios en Archivo (Diff Viewer)
+            </div>
+            <div class="hitl-body">
+                <p id="diff-file-path" style="font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #00f2fe; margin-bottom: 10px;"></p>
+                <div id="diff-content-box" style="background: #0d1117; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 15px; max-height: 400px; overflow-y: auto; font-family: 'Fira Code', monospace; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap;"></div>
+            </div>
+            <div class="hitl-footer">
+                <button class="hitl-btn hitl-reject" id="close-diff-btn"><i class="fa-solid fa-check"></i> Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor del Modo de Voz Inmersivo -->
+    <div class="voice-mode-overlay hidden" id="voice-mode-overlay">
+        <button class="close-voice-btn" id="close-voice-btn" title="Salir del Modo Voz">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="voice-orb-container">
+            <div class="voice-orb" id="voice-orb"></div>
+        </div>
+        <div class="voice-status-text" id="voice-status-text">Toca el círculo y empieza a hablar</div>
+        <div class="voice-transcript-preview" id="voice-transcript-preview"></div>
+    </div>
+
+    <!-- Modal HITL (Human-in-the-Loop) -->
+    <div class="hitl-overlay hidden" id="hitl-overlay">
+        <div class="hitl-modal">
+            <div class="hitl-header">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <h2>Autorización Requerida</h2>
+            </div>
+            <div class="hitl-body">
+                <p>AMI desea ejecutar la siguiente acción en tu sistema:</p>
+                <div class="hitl-command-box">
+                    <span id="hitl-tool-name" class="hitl-tool-badge">run_command</span>
+                    <code id="hitl-command-text">mkdir test</code>
+                </div>
+            </div>
+            <div class="hitl-footer">
+                <button class="hitl-btn hitl-reject" id="hitl-reject-btn">
+                    <i class="fa-solid fa-xmark"></i> Rechazar
+                </button>
+                <button class="hitl-btn hitl-approve" id="hitl-approve-btn">
+                    <i class="fa-solid fa-check"></i> Aprobar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nuevo Proyecto -->
+    <div class="hitl-overlay hidden" id="project-modal-overlay">
+        <div class="hitl-modal" style="max-width: 500px;">
+            <div class="hitl-header" style="color: var(--accent-color);">
+                <i class="fa-solid fa-folder-plus"></i> Registrar Nuevo Proyecto
+            </div>
+            <div class="hitl-body">
+                <p style="margin-bottom: 15px; font-size: 0.95rem; color: #e2e8f0;">Selecciona la carpeta en tu computadora para vincular el proyecto.</p>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="text" id="project-path-input" placeholder="Ruta absoluta (ej. C:\Users\jaime\...)" style="flex: 1; padding: 12px; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; outline: none; font-family: 'Fira Code', monospace; font-size: 0.85rem;" readonly>
+                    <button id="pick-folder-btn" class="btn" style="white-space: nowrap; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; border-radius: 8px; padding: 0 15px; display: flex; align-items: center; gap: 8px; transition: background 0.2s;">
+                        <i class="fa-solid fa-magnifying-glass-folder"></i> Explorar...
+                    </button>
+                </div>
+                <input type="text" id="project-name-input" placeholder="Nombre (ej. Mi WebApp)" style="width: 100%; margin-bottom: 5px; padding: 12px; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; outline: none; font-family: 'Outfit', sans-serif; font-size: 0.95rem;">
+            </div>
+            <div class="hitl-footer">
+                <button class="hitl-btn hitl-reject" id="project-cancel-btn"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+                <button class="hitl-btn hitl-approve" id="project-save-btn" style="background: #10b981; color: #ffffff; border: none; font-weight: 600;"><i class="fa-solid fa-check"></i> Guardar Proyecto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmación Eliminación -->
+    <div class="hitl-overlay hidden" id="delete-modal-overlay">
+        <div class="hitl-modal" style="max-width: 450px;">
+            <div class="hitl-header" style="color: var(--level-3);">
+                <i class="fa-solid fa-trash"></i> <span id="delete-modal-title">Confirmar Eliminación</span>
+            </div>
+            <div class="hitl-body">
+                <p id="delete-modal-text" style="color: #e2e8f0; font-size: 0.95rem;">¿Estás seguro de que deseas eliminar este elemento? Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="hitl-footer">
+                <button class="hitl-btn hitl-reject" id="delete-cancel-btn"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+                <button class="hitl-btn" id="delete-confirm-btn" style="background: var(--level-3); color: white; border: none; font-weight: 600;"><i class="fa-solid fa-trash"></i> Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de Markdown y Sanitize -->
+    <script src="app.js"></script>
+</body>
+</html>
